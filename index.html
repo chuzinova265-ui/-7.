@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Таблица умножения на 7 - Игра-тренажёр</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        :root {
+            --warm-milk: #fff8e7;
+            --light-brown: #d7ccc8;
+            --dark-brown: #5d4037;
+            --correct-green: #81c784;
+            --wrong-red: #e57373;
+            --button-hover: #bcaaa4;
+            --shadow: 0 4px 12px rgba(93, 64, 55, 0.15);
+        }
+
+        body {
+            font-family: 'Comic Neue', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffecb3 0%, #ffccbc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--dark-brown);
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            position: relative;
+            z-index: 10;
+            margin: 20px auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 3px dashed var(--light-brown);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            color: var(--dark-brown);
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0 #ffecb3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        h1 i {
+            color: #ff9800;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: var(--dark-brown);
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--warm-milk);
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            box-shadow: var(--shadow);
+        }
+
+        .counter {
+            color: #388e3c;
+            font-size: 1.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: var(--light-brown);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: #4caf50;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .card-container {
+            background-color: var(--warm-milk);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.5s ease;
+        }
+
+        .card-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .question {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+            color: var(--dark-brown);
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 16px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .option-btn {
+            background-color: var(--light-brown);
+            border: none;
+            border-radius: 16px;
+            padding: 22px 15px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark-brown);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            animation: gentleShake 3s infinite ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .option-btn:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .option-btn:active {
+            transform: translateY(1px);
+        }
+
+        .option-btn.correct {
+            background-color: var(--light-brown);
+            color: var(--dark-brown);
+            animation: none;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--light-brown);
+            color: var(--dark-brown);
+            animation: none;
+        }
+
+        .option-btn.hidden {
+            display: none;
+        }
+
+        .option-btn.visible {
+            background-color: var(--correct-green);
+            color: #1b5e20;
+            animation: none;
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            min-height: 50px;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .think {
+            color: #d32f2f;
+            animation: pulse 1s infinite;
+        }
+
+        .remember {
+            color: #388e3c;
+            animation: pulse 1s infinite;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            background-color: var(--dark-brown);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 18px 35px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .control-btn:hover {
+            background-color: #3e2723;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .control-btn:active {
+            transform: translateY(1px);
+        }
+
+        .control-btn.restart {
+            background-color: #ff9800;
+        }
+
+        .control-btn.restart:hover {
+            background-color: #f57c00;
+        }
+
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .result-title {
+            font-size: 4.5rem;
+            font-weight: 900;
+            color: var(--dark-brown);
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 #ffecb3;
+        }
+
+        .result-score {
+            font-size: 2.2rem;
+            margin-bottom: 40px;
+            color: var(--dark-brown);
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 20px;
+            border-radius: 20px;
+            display: inline-block;
+            box-shadow: var(--shadow);
+        }
+
+        .stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            animation: starFly 4s linear infinite;
+        }
+
+        .game-instructions {
+            background-color: rgba(255, 248, 231, 0.8);
+            padding: 15px;
+            border-radius: 16px;
+            margin-top: 25px;
+            font-size: 1.1rem;
+            text-align: center;
+            border-left: 5px solid #ff9800;
+        }
+
+        .emoji {
+            font-size: 1.2em;
+        }
+
+        /* Анимации */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes starFly {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) translateX(var(--star-end-x)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Медиа-запросы для адаптивности */
+
+        /* Планшеты (1024px и ниже) */
+        @media (max-width: 1024px) {
+            .container {
+                max-width: 95%;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2.4rem;
+            }
+            
+            .question {
+                font-size: 2.2rem;
+            }
+            
+            .option-btn {
+                font-size: 1.6rem;
+                padding: 20px 15px;
+            }
+        }
+
+        /* Большинство мобильных устройств (768px и ниже) */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                border-radius: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .subtitle {
+                font-size: 1.3rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+                padding: 12px;
+                font-size: 1.2rem;
+            }
+            
+            .question {
+                font-size: 1.9rem;
+                padding: 12px;
+            }
+            
+            .option-btn {
+                font-size: 1.5rem;
+                padding: 18px 12px;
+            }
+            
+            .result-title {
+                font-size: 3.5rem;
+            }
+            
+            .result-score {
+                font-size: 1.8rem;
+            }
+            
+            .control-btn {
+                padding: 16px 28px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* Небольшие мобильные устройства (480px и ниже) */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 12px;
+                border-radius: 18px;
+            }
+            
+            h1 {
+                font-size: 1.7rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .question {
+                font-size: 1.7rem;
+                margin-bottom: 20px;
+            }
+            
+            .option-btn {
+                font-size: 1.3rem;
+                padding: 16px 10px;
+            }
+            
+            .options-container {
+                gap: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .control-btn {
+                width: 100%;
+                max-width: 280px;
+            }
+            
+            .result-title {
+                font-size: 2.8rem;
+            }
+            
+            .result-score {
+                font-size: 1.5rem;
+                padding: 15px;
+            }
+        }
+
+        /* Очень маленькие экраны (360px и ниже) */
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .question {
+                font-size: 1.5rem;
+            }
+            
+            .option-btn {
+                font-size: 1.2rem;
+                padding: 14px 8px;
+            }
+            
+            .result-title {
+                font-size: 2.3rem;
+            }
+        }
+
+        /* Высокие экраны планшетов */
+        @media (min-height: 1000px) and (max-width: 1024px) {
+            .card-container {
+                min-height: 500px;
+            }
+            
+            .question {
+                margin-bottom: 40px;
+            }
+            
+            .options-container {
+                margin-bottom: 40px;
+            }
+        }
+
+        /* Горизонтальная ориентация на мобильных устройствах */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .container {
+                max-width: 95%;
+                padding: 15px;
+            }
+            
+            .card-container {
+                min-height: 280px;
+                padding: 20px;
+            }
+            
+            .question {
+                font-size: 1.8rem;
+                margin-bottom: 20px;
+            }
+            
+            .options-container {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                margin-bottom: 20px;
+            }
+            
+            .option-btn {
+                flex: 1;
+                min-width: 150px;
+                font-size: 1.4rem;
+                padding: 15px 10px;
+            }
+            
+            .controls {
+                margin-top: 10px;
+            }
+        }
+
+        /* Для экранов с соотношением сторон, близким к квадратному */
+        @media (max-aspect-ratio: 1/1) and (max-width: 768px) {
+            .card-container {
+                min-height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars-container" id="stars-container"></div>
+    
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-times-circle"></i> Таблица умножения на 7 <i class="fas fa-calculator"></i></h1>
+            <p class="subtitle">Запомни таблицу умножения! <span class="emoji">📚</span></p>
+            <p class="subtitle">Выбери правильный пример! <span class="emoji">✅</span></p>
+        </header>
+        
+        <div class="stats">
+            <div class="counter">
+                <i class="fas fa-star"></i> Верно: <span id="correct-count">0</span> из 21
+            </div>
+            <div class="current-card">
+                <i class="fas fa-clipboard-list"></i> Карточка: <span id="current-card-number">1</span> из 21
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <main>
+            <div class="card-container" id="card-container">
+                <div class="question" id="question">7 × 6 = ?</div>
+                
+                <div class="options-container" id="options-container">
+                    <!-- Кнопки с вариантами ответов будут сгенерированы через JS -->
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+                
+                <div class="controls">
+                    <button class="control-btn" id="next-btn" style="display: none;">
+                        <i class="fas fa-arrow-right"></i> Следующий пример
+                    </button>
+                </div>
+            </div>
+            
+            <div class="results-screen" id="results-screen">
+                <h2 class="result-title" id="result-title">Отлично!</h2>
+                <p class="result-score" id="result-score">Твой результат: верных 21 примеров из 21</p>
+                <button class="control-btn restart" id="final-restart-btn">
+                    <i class="fas fa-play-circle"></i> Начать заново
+                </button>
+                
+                <div class="game-instructions">
+                    <p><i class="fas fa-lightbulb"></i> <strong>Совет:</strong> Повторяй таблицу умножения каждый день по 10 минут, и скоро ты станешь настоящим мастером!</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Все примеры для карточек из прикрепления
+        const allCards = [
+            // 0 × 7 = 0
+            { example: "0 × 7", correct: "0 × 7 = 0", wrong1: "0 × 7 = 7", wrong2: "0 × 7 = 70" },
+            // 7 × 0 = 0
+            { example: "7 × 0", correct: "7 × 0 = 0", wrong1: "7 × 0 = 70", wrong2: "7 × 0 = 7" },
+            // 1 × 7 = 7
+            { example: "1 × 7", correct: "1 × 7 = 7", wrong1: "1 × 7 = 8", wrong2: "1 × 7 = 1" },
+            // 7 × 1 = 7
+            { example: "7 × 1", correct: "7 × 1 = 7", wrong1: "7 × 1 = 6", wrong2: "7 × 1 = 1" },
+            // 2 × 7 = 14
+            { example: "2 × 7", correct: "2 × 7 = 14", wrong1: "2 × 7 = 9", wrong2: "2 × 7 = 12" },
+            // 7 × 2 = 14
+            { example: "7 × 2", correct: "7 × 2 = 14", wrong1: "7 × 2 = 10", wrong2: "7 × 2 = 16" },
+            // 3 × 7 = 21
+            { example: "3 × 7", correct: "3 × 7 = 21", wrong1: "3 × 7 = 24", wrong2: "3 × 7 = 25" },
+            // 7 × 3 = 21
+            { example: "7 × 3", correct: "7 × 3 = 21", wrong1: "7 × 3 = 18", wrong2: "7 × 3 = 15" },
+            // 4 × 7 = 28
+            { example: "4 × 7", correct: "4 × 7 = 28", wrong1: "4 × 7 = 21", wrong2: "4 × 7 = 24" },
+            // 7 × 4 = 28
+            { example: "7 × 4", correct: "7 × 4 = 28", wrong1: "7 × 4 = 32", wrong2: "7 × 4 = 27" },
+            // 5 × 7 = 35
+            { example: "5 × 7", correct: "5 × 7 = 35", wrong1: "5 × 7 = 36", wrong2: "5 × 7 = 30" },
+            // 7 × 5 = 35
+            { example: "7 × 5", correct: "7 × 5 = 35", wrong1: "7 × 5 = 32", wrong2: "7 × 5 = 25" },
+            // 6 × 7 = 42
+            { example: "6 × 7", correct: "6 × 7 = 42", wrong1: "6 × 7 = 35", wrong2: "6 × 7 = 32" },
+            // 7 × 6 = 42
+            { example: "7 × 6", correct: "7 × 6 = 42", wrong1: "7 × 6 = 46", wrong2: "7 × 6 = 36" },
+            // 7 × 7 = 49
+            { example: "7 × 7", correct: "7 × 7 = 49", wrong1: "7 × 7 = 36", wrong2: "7 × 7 = 42" },
+            // 8 × 7 = 56
+            { example: "8 × 7", correct: "8 × 7 = 56", wrong1: "8 × 7 = 54", wrong2: "8 × 7 = 49" },
+            // 7 × 8 = 56
+            { example: "7 × 8", correct: "7 × 8 = 56", wrong1: "7 × 8 = 58", wrong2: "7 × 8 = 48" },
+            // 9 × 7 = 63
+            { example: "9 × 7", correct: "9 × 7 = 63", wrong1: "9 × 7 = 54", wrong2: "9 × 7 = 43" },
+            // 7 × 9 = 63
+            { example: "7 × 9", correct: "7 × 9 = 63", wrong1: "7 × 9 = 64", wrong2: "7 × 9 = 56" },
+            // 10 × 7 = 70
+            { example: "10 × 7", correct: "10 × 7 = 70", wrong1: "10 × 7 = 71", wrong2: "10 × 7 = 17" },
+            // 7 × 10 = 70
+            { example: "7 × 10", correct: "7 × 10 = 70", wrong1: "7 × 10 = 60", wrong2: "7 × 10 = 7" }
+        ];
+
+        // Глобальные переменные игры
+        let currentDeck = [];
+        let currentCardIndex = 0;
+        let correctAnswers = 0;
+        let attempts = 0;
+        let gameFinished = false;
+        let starsAnimationActive = false;
+
+        // DOM элементы
+        const questionElement = document.getElementById('question');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackElement = document.getElementById('feedback');
+        const nextButton = document.getElementById('next-btn');
+        const finalRestartButton = document.getElementById('final-restart-btn');
+        const correctCountElement = document.getElementById('correct-count');
+        const currentCardNumberElement = document.getElementById('current-card-number');
+        const progressElement = document.getElementById('progress');
+        const cardContainer = document.getElementById('card-container');
+        const resultsScreen = document.getElementById('results-screen');
+        const resultTitleElement = document.getElementById('result-title');
+        const resultScoreElement = document.getElementById('result-score');
+        const starsContainer = document.getElementById('stars-container');
+
+        // Инициализация игры
+        function initGame() {
+            // Создаем копию колоды и перемешиваем, избегая похожих примеров подряд
+            currentDeck = shuffleDeck([...allCards]);
+            
+            // Убедимся, что похожие примеры (например, "7×3" и "3×7") не идут подряд
+            currentDeck = avoidSimilarCards(currentDeck);
+            
+            currentCardIndex = 0;
+            correctAnswers = 0;
+            attempts = 0;
+            gameFinished = false;
+            
+            // Сброс UI
+            correctCountElement.textContent = '0';
+            currentCardNumberElement.textContent = '1';
+            progressElement.style.width = '0%';
+            feedbackElement.textContent = '';
+            feedbackElement.className = 'feedback';
+            cardContainer.style.display = 'flex';
+            resultsScreen.style.display = 'none';
+            nextButton.style.display = 'none';
+            
+            // Показываем первую карточку
+            showCard(currentDeck[currentCardIndex]);
+        }
+
+        // Функция для перемешивания колоды
+        function shuffleDeck(deck) {
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            return deck;
+        }
+
+        // Функция для предотвращения появления похожих карточек подряд
+        function avoidSimilarCards(deck) {
+            for (let i = 1; i < deck.length; i++) {
+                // Если текущая карточка похожа на предыдущую (например, "7×3" и "3×7")
+                if (areCardsSimilar(deck[i], deck[i-1])) {
+                    // Ищем несхожую карточку среди оставшихся
+                    for (let j = i + 1; j < deck.length; j++) {
+                        if (!areCardsSimilar(deck[j], deck[i-1])) {
+                            // Меняем местами
+                            [deck[i], deck[j]] = [deck[j], deck[i]];
+                            break;
+                        }
+                    }
+                }
+            }
+            return deck;
+        }
+
+        // Проверка, похожи ли две карточки (например, "7×3" и "3×7")
+        function areCardsSimilar(card1, card2) {
+            // Извлекаем числа из примеров
+            const match1 = card1.example.match(/(\d+)\s*×\s*(\d+)/);
+            const match2 = card2.example.match(/(\d+)\s*×\s*(\d+)/);
+            
+            if (!match1 || !match2) return false;
+            
+            const [_, a1, b1] = match1;
+            const [__, a2, b2] = match2;
+            
+            // Карточки считаются похожими если множители те же, но в обратном порядке
+            return (a1 === b2 && b1 === a2);
+        }
+
+        // Показать карточку
+        function showCard(card) {
+            questionElement.textContent = `${card.example} = ?`;
+            optionsContainer.innerHTML = '';
+            feedbackElement.textContent = '';
+            feedbackElement.className = 'feedback';
+            nextButton.style.display = 'none';
+            attempts = 0;
+            
+            // Создаем варианты ответов
+            const options = [
+                { value: card.correct, isCorrect: true },
+                { value: card.wrong1, isCorrect: false },
+                { value: card.wrong2, isCorrect: false }
+            ];
+            
+            // Перемешиваем варианты
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+            
+            // Создаем кнопки для каждого варианта
+            options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option.value;
+                button.dataset.isCorrect = option.isCorrect;
+                button.addEventListener('click', () => handleAnswer(option.isCorrect, button, card.correct));
+                optionsContainer.appendChild(button);
+            });
+            
+            // Обновляем счетчик карточек
+            currentCardNumberElement.textContent = currentCardIndex + 1;
+            
+            // Обновляем прогресс-бар
+            const progressPercent = (currentCardIndex / allCards.length) * 100;
+            progressElement.style.width = `${progressPercent}%`;
+        }
+
+        // Обработка ответа
+        function handleAnswer(isCorrect, button, correctAnswer) {
+            if (gameFinished) return;
+            
+            attempts++;
+            
+            if (isCorrect) {
+                // Правильный ответ
+                // Скрываем все остальные кнопки
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons.forEach(btn => {
+                    if (btn !== button) {
+                        btn.classList.add('hidden');
+                    }
+                });
+                
+                // Оставляем только верную кнопку
+                button.classList.remove('hidden');
+                
+                if (attempts === 1) {
+                    correctAnswers++;
+                    correctCountElement.textContent = correctAnswers;
+                    feedbackElement.textContent = 'Верно! 🎉';
+                    feedbackElement.style.color = '#388e3c';
+                } else {
+                    feedbackElement.textContent = 'Правильно, но со второй попытки!';
+                    feedbackElement.style.color = '#388e3c';
+                }
+                
+                nextButton.style.display = 'flex';
+            } else {
+                // Неправильный ответ
+                if (attempts === 1) {
+                    feedbackElement.textContent = 'Подумай! 🤔';
+                    feedbackElement.classList.add('think');
+                } else if (attempts === 2) {
+                    // Вторая ошибка - показываем правильный ответ
+                    const allButtons = document.querySelectorAll('.option-btn');
+                    allButtons.forEach(btn => {
+                        if (btn.dataset.isCorrect === 'true') {
+                            // Находим правильную кнопку
+                            btn.classList.add('visible');
+                        } else {
+                            // Скрываем неправильные кнопки
+                            btn.classList.add('hidden');
+                        }
+                    });
+                    
+                    // Извлекаем только ответ (число) из правильного примера
+                    const match = correctAnswer.match(/=\s*(\d+)/);
+                    const correctValue = match ? match[1] : correctAnswer;
+                    feedbackElement.textContent = `Запомни! ${correctValue}`;
+                    feedbackElement.classList.remove('think');
+                    feedbackElement.classList.add('remember');
+                    
+                    nextButton.style.display = 'flex';
+                }
+            }
+        }
+
+        // Переход к следующей карточке
+        function nextCard() {
+            currentCardIndex++;
+            
+            if (currentCardIndex < currentDeck.length) {
+                showCard(currentDeck[currentCardIndex]);
+            } else {
+                finishGame();
+            }
+        }
+
+        // Завершение игры
+        function finishGame() {
+            gameFinished = true;
+            cardContainer.style.display = 'none';
+            resultsScreen.style.display = 'block';
+            
+            // Определяем мотивационное сообщение
+            let title, emoji;
+            if (correctAnswers === 21) {
+                title = "Отлично! 👑";
+                emoji = "👑";
+            } else if (correctAnswers >= 16) {
+                title = "Хорошо! 👍";
+                emoji = "👍";
+            } else if (correctAnswers >= 11) {
+                title = "Надо еще подучить! 📚";
+                emoji = "📚";
+            } else {
+                title = "Не ленись, выучи! 💪";
+                emoji = "💪";
+            }
+            
+            resultTitleElement.textContent = title;
+            resultScoreElement.textContent = `Твой результат: верных ${correctAnswers} примеров из 21`;
+            
+            // Запускаем анимацию звездочек
+            if (!starsAnimationActive) {
+                createStars();
+                starsAnimationActive = true;
+            }
+        }
+
+        // Создание анимации звездочек
+        function createStars() {
+            starsContainer.innerHTML = '';
+            
+            // Создаем 50 звездочек
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                // Случайные эмодзи для звездочек
+                const emojis = ['⭐', '🌟', '✨', '💫', '🔥', '🎉', '💖', '💎', '☀️', '🦄'];
+                star.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                
+                // Случайные начальные позиции
+                const startX = Math.random() * 100;
+                star.style.left = `${startX}vw`;
+                star.style.top = '100vh';
+                
+                // Случайные параметры анимации
+                const duration = 3 + Math.random() * 3;
+                const delay = Math.random() * 2;
+                const endX = (Math.random() - 0.5) * 200;
+                
+                star.style.setProperty('--star-end-x', `${endX}px`);
+                star.style.animationDuration = `${duration}s`;
+                star.style.animationDelay = `${delay}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Обработчики событий
+        nextButton.addEventListener('click', nextCard);
+        finalRestartButton.addEventListener('click', initGame);
+
+        // Инициализация игры при загрузке страницы
+        document.addEventListener('DOMContentLoaded', initGame);
+        
+        // Адаптация к изменению размера экрана
+        window.addEventListener('resize', function() {
+            if (gameFinished && starsAnimationActive) {
+                createStars();
+            }
+        });
+    </script>
+</body>
+</html>
